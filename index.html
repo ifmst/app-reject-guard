@@ -170,24 +170,23 @@
         <li data-i18n="price.pro.f2">제출 체크리스트 전항목 PDF</li>
         <li data-i18n="price.pro.f3">1회 재점검(수정 후 재진단)</li>
       </ul>
-      <a class="primary-btn wide" id="buyPro" href="#" target="_blank" rel="noopener" data-i18n="price.pro.btn">프로 리포트 받기</a>
-      <small class="tiny" id="proNote" data-i18n="price.pro.note">Gumroad 결제 링크는 config.js에서 교체할 수 있습니다.</small>
+      <a class="primary-btn wide gumroad-button" id="buyPro" href="https://storyteller110.gumroad.com/l/reject-guard-pro" target="_blank" rel="noopener" data-i18n="price.pro.btn">프로 리포트 받기 ($9)</a>
+      <small class="tiny" id="proNote" data-i18n="price.pro.note">Gumroad에서 카드 결제 · 결제 즉시 HTML/Markdown 파일 다운로드</small>
     </div>
     <div class="price-card">
-      <h3 data-i18n="price.consult.name">1:1 진단 (크몽)</h3>
-      <p class="price"><b id="consultPrice">₩49,000</b> <small data-i18n="price.consult.unit">/ 건</small></p>
+      <h3 data-i18n="price.consult.name">1:1 진단 (이메일)</h3>
+      <p class="price"><b id="consultPrice">문의</b> <small data-i18n="price.consult.unit">/ 건</small></p>
       <ul>
         <li data-i18n="price.consult.f1">제출 서류·스크린샷까지 대조 점검</li>
         <li data-i18n="price.consult.f2">반려 메일을 받았다면 재심 대응 문안</li>
         <li data-i18n="price.consult.f3">48시간 내 회신</li>
       </ul>
-      <a class="ghost-btn wide" id="buyConsult" href="#" target="_blank" rel="noopener" data-i18n="price.consult.btn">크몽에서 문의</a>
+      <a class="ghost-btn wide" id="buyConsult" href="mailto:storyteller110@gmail.com?subject=%EB%A6%AC%EC%A0%9D%EA%B0%80%EB%93%9C%201:1%20%EC%A7%84%EB%8B%A8%20%EB%AC%B8%EC%9D%98" target="_blank" rel="noopener" data-i18n="price.consult.btn">메일로 문의</a>
     </div>
   </div>
   <div class="ad-slot" id="adSlot">
     <span data-i18n="price.ad">광고 영역 · 애드센스 슬롯 (config.js에서 client/slot 교체)</span>
-  </div>
-</section>
+  </div></section>
 
 <section class="wrap about">
   <h2 data-i18n="about.title">어떻게 판정하나요</h2>
@@ -219,6 +218,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="assets/config.js"></script>
+<script src="https://gumroad.com/js/gumroad.js" async></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/rules.js"></script>
 <script src="assets/assessment.js"></script>
