@@ -48,7 +48,7 @@
     'price.pro.name': 'Pro report',
     'price.pro.unit': '/ per app',
     'price.pro.f1': 'Per-item fix prompts + full report .md',
-    'price.pro.f2': 'Submission checklist as PDF',
+    'price.pro.f2': 'Printable report HTML + Markdown',
     'price.pro.f3': 'One re-check after your fixes',
     'price.pro.btn': 'Get the pro report',
     'price.pro.note': 'Replace the Gumroad link in config.js.',
