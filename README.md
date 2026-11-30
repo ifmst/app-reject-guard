@@ -5,6 +5,8 @@
 
 **라이브:** https://ifmst.github.io/app-reject-guard/
 
+![리젝가드 결과 화면](docs/preview.png)
+
 ## 무엇을 하나요
 
 | 방식 | 입력 | 결과 |
