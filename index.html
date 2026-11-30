@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리젝가드 — 앱 심사 반려 사전진단</title>
+<meta name="description" content="앱스토어·구글플레이 제출 전에 반려 사유를 미리 찾아냅니다. 저장소 스캔, 파일 진단, 비개발자 자가진단으로 리젝 리포트와 AI 수정 프롬프트를 만드세요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">🛡️</span>
+      <span class="brand-text"><strong>리젝가드</strong><em>Reject Guard</em></span>
+    </a>
+    <nav class="head-nav">
+      <a href="#scan">진단하기</a>
+      <a href="#deadlines">정책 데드라인</a>
+      <a href="#pricing">요금</a>
+      <button id="langBtn" class="ghost-btn" type="button" aria-label="언어 변경">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <p class="eyebrow" data-i18n="hero.eyebrow">앱 심사 반려 사전진단</p>
+  <h1 data-i18n="hero.title">출시 전에,<br>반려 사유를 먼저 지웁니다.</h1>
+  <p class="lede" data-i18n="hero.lede">앱스토어와 구글플레이에서 실제로 반려를 만드는 항목을 코드·설정·기획 단계에서 점검하고, <b>BLOCKED / WARNING / CLEAR</b> 판정과 Claude·Cursor에 그대로 붙여넣는 수정 프롬프트까지 만들어 드립니다. 설치 없이 브라우저에서만 동작하고, 올린 파일은 서버로 전송되지 않습니다.</p>
+  <div class="hero-stats">
+    <div><strong id="statRules">0</strong><span data-i18n="hero.stat1">개 심사 규칙</span></div>
+    <div><strong>3</strong><span data-i18n="hero.stat2">가지 진단 방식</span></div>
+    <div><strong>0원</strong><span data-i18n="hero.stat3">서버비·설치비</span></div>
+  </div>
+</section>
+
+<section class="wrap" id="scan">
+  <div class="mode-grid">
+    <button class="mode-card is-active" data-mode="repo" type="button">
+      <span class="mode-ico">🐙</span>
+      <strong data-i18n="mode.repo.title">GitHub 저장소 스캔</strong>
+      <span data-i18n="mode.repo.desc">공개 저장소 주소만 넣으면 설정 파일을 찾아 자동 점검</span>
+    </button>
+    <button class="mode-card" data-mode="files" type="button">
+      <span class="mode-ico">📄</span>
+      <strong data-i18n="mode.files.title">파일 업로드·붙여넣기</strong>
+      <span data-i18n="mode.files.desc">package.json, Info.plist, AndroidManifest.xml 등</span>
+    </button>
+    <button class="mode-card" data-mode="ask" type="button">
+      <span class="mode-ico">🧭</span>
+      <strong data-i18n="mode.ask.title">비개발자 자가진단</strong>
+      <span data-i18n="mode.ask.desc">코드 없이 질문 26개로 리젝 위험 점검</span>
+    </button>
+  </div>
+
+  <!-- MODE: repo -->
+  <div class="panel" id="panel-repo">
+    <div class="field-row">
+      <label for="repoUrl" data-i18n="repo.label">공개 저장소 주소</label>
+      <div class="input-btn">
+        <input id="repoUrl" type="text" placeholder="https://github.com/owner/repo" autocomplete="off" spellcheck="false">
+        <button class="primary-btn" id="repoScanBtn" type="button" data-i18n="repo.btn">스캔 시작</button>
+      </div>
+    </div>
+    <details class="adv">
+      <summary data-i18n="repo.adv">선택 사항 · GitHub 토큰 / 하위 경로</summary>
+      <div class="adv-grid">
+        <label><span data-i18n="repo.token">GitHub 토큰 (선택)</span>
+          <input id="ghToken" type="password" placeholder="ghp_…" autocomplete="off">
+          <small data-i18n="repo.tokenHint">토큰 없이도 됩니다. 시간당 60회 조회 제한이 있어 저장소를 여러 번 볼 때만 넣으세요. 토큰은 브라우저 밖으로 나가지 않습니다.</small>
+        </label>
+        <label><span data-i18n="repo.path">앱 폴더 (선택)</span>
+          <input id="repoPath" type="text" placeholder="apps/mobile" autocomplete="off" spellcheck="false">
+          <small data-i18n="repo.pathHint">모노레포라면 앱이 들어 있는 폴더를 적으면 그 아래만 봅니다.</small>
+        </label>
+      </div>
+    </details>
+    <div class="progress" id="repoProgress" hidden><div class="bar"></div><span class="progress-text"></span></div>
+  </div>
+
+  <!-- MODE: files -->
+  <div class="panel" id="panel-files" hidden>
+    <div class="field-row">
+      <label for="fileInput" data-i18n="files.label">파일 선택 (여러 개 가능)</label>
+      <input id="fileInput" type="file" multiple accept=".json,.plist,.xml,.gradle,.kts,.yaml,.yml,.txt,.js,.ts,.swift,.kt,.java,.dart,.md,.xcprivacy">
+      <p class="hint" data-i18n="files.hint">앱 폴더에서 package.json · app.json · Info.plist · AndroidManifest.xml · PrivacyInfo.xcprivacy · build.gradle 을 고르면 가장 정확합니다.</p>
+    </div>
+    <div class="field-row">
+      <label for="pasteArea" data-i18n="files.paste">또는 내용 붙여넣기</label>
+      <textarea id="pasteArea" rows="8" placeholder="여기에 파일 내용을 붙여넣으세요. 여러 파일이면 '--- 파일명 ---' 줄로 구분합니다."></textarea>
+      <div class="row-actions">
+        <button class="primary-btn" id="analyzeBtn" type="button" data-i18n="files.btn">진단하기</button>
+        <button class="ghost-btn" id="sampleBtn" type="button" data-i18n="files.sample">샘플로 결과 보기</button>
+        <span class="file-count" id="fileCount"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODE: ask -->
+  <div class="panel" id="panel-ask" hidden>
+    <p class="hint" data-i18n="ask.hint">코드를 몰라도 됩니다. 해당되는 것을 고르면 리젝 위험 항목과 고치는 방법을 알려 드립니다. 확실하지 않으면 '모름'을 고르세요 — 그 자체가 확인 필요 항목이 됩니다.</p>
+    <div id="askList" class="ask-list"></div>
+    <div class="row-actions">
+      <button class="primary-btn" id="assessBtn" type="button" data-i18n="ask.btn">자가진단 결과 보기</button>
+      <button class="ghost-btn" id="askReset" type="button" data-i18n="ask.reset">답변 초기화</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="resultSection" hidden>
+  <div class="result-head">
+    <div class="verdict-block">
+      <div class="score-ring" id="scoreRing"><span id="scoreNum">0</span><small>/100</small></div>
+      <div>
+        <div class="verdict" id="verdictBadge">—</div>
+        <p class="verdict-desc" id="verdictDesc"></p>
+      </div>
+    </div>
+    <div class="counts" id="counts"></div>
+  </div>
+  <div class="result-tools">
+    <div class="chips" id="filterChips"></div>
+    <div class="row-actions">
+      <button class="ghost-btn" id="copyAllBtn" type="button" data-i18n="res.copyAll">수정 프롬프트 전체 복사</button>
+      <button class="ghost-btn" id="mdBtn" type="button" data-i18n="res.md">리포트 .md 저장</button>
+      <button class="ghost-btn" id="printBtn" type="button" data-i18n="res.print">인쇄 / PDF</button>
+    </div>
+  </div>
+  <div id="findingList" class="finding-list"></div>
+  <div id="emptyClear" class="clear-card" hidden>
+    <span class="clear-ico">✅</span>
+    <h3 data-i18n="res.clearTitle">이 항목들에서는 반려 신호가 나오지 않았습니다.</h3>
+    <p data-i18n="res.clearDesc">자동 점검은 코드와 설정에서 보이는 신호만 봅니다. 심사용 데모 계정, 데이터 보안 신고서, 스크린샷처럼 콘솔에서 입력하는 항목은 자가진단으로 함께 확인하세요.</p>
+  </div>
+  <details class="checked-rules" id="checkedRules">
+    <summary><span data-i18n="res.checked">검사한 규칙 목록 보기</span> <span class="muted" id="checkedCount"></span></summary>
+    <ul id="checkedList"></ul>
+  </details>
+</section>
+
+<section class="wrap" id="deadlines">
+  <h2 data-i18n="dl.title">지금 유효한 정책 데드라인</h2>
+  <p class="section-lede" data-i18n="dl.lede">스토어 정책과 법규 일정은 매년 바뀝니다. 제출 전에 아래 날짜를 확인하세요. 각 항목은 원문 링크를 함께 두었습니다.</p>
+  <div id="deadlineList" class="deadline-list"></div>
+  <p class="tiny" data-i18n="dl.note">※ 날짜는 확인 시점(2026-11 기준)의 공식 문서를 따릅니다. 제출 직전에 원문을 한 번 더 확인하세요.</p>
+</section>
+
+<section class="wrap" id="pricing">
+  <h2 data-i18n="price.title">요금</h2>
+  <p class="section-lede" data-i18n="price.lede">진단 자체는 무료입니다. 반복 점검과 팀 리포트가 필요할 때만 결제하세요.</p>
+  <div class="price-grid">
+    <div class="price-card">
+      <h3 data-i18n="price.free.name">무료</h3>
+      <p class="price"><b>0원</b></p>
+      <ul>
+        <li data-i18n="price.free.f1">규칙 전체 스캔 무제한</li>
+        <li data-i18n="price.free.f2">BLOCKED / WARNING / CLEAR 판정</li>
+        <li data-i18n="price.free.f3">수정 프롬프트 복사</li>
+      </ul>
+      <button class="ghost-btn wide" type="button" data-scroll="scan" data-i18n="price.free.btn">지금 진단하기</button>
+    </div>
+    <div class="price-card featured">
+      <span class="tag" data-i18n="price.pro.tag">추천</span>
+      <h3 data-i18n="price.pro.name">프로 리포트</h3>
+      <p class="price"><b id="proPrice">₩9,900</b> <small data-i18n="price.pro.unit">/ 앱 1개</small></p>
+      <ul>
+        <li data-i18n="price.pro.f1">항목별 수정 프롬프트 + 전체 리포트 .md</li>
+        <li data-i18n="price.pro.f2">제출 체크리스트 전항목 PDF</li>
+        <li data-i18n="price.pro.f3">1회 재점검(수정 후 재진단)</li>
+      </ul>
+      <a class="primary-btn wide" id="buyPro" href="#" target="_blank" rel="noopener" data-i18n="price.pro.btn">프로 리포트 받기</a>
+      <small class="tiny" id="proNote" data-i18n="price.pro.note">Gumroad 결제 링크는 config.js에서 교체할 수 있습니다.</small>
+    </div>
+    <div class="price-card">
+      <h3 data-i18n="price.consult.name">1:1 진단 (크몽)</h3>
+      <p class="price"><b id="consultPrice">₩49,000</b> <small data-i18n="price.consult.unit">/ 건</small></p>
+      <ul>
+        <li data-i18n="price.consult.f1">제출 서류·스크린샷까지 대조 점검</li>
+        <li data-i18n="price.consult.f2">반려 메일을 받았다면 재심 대응 문안</li>
+        <li data-i18n="price.consult.f3">48시간 내 회신</li>
+      </ul>
+      <a class="ghost-btn wide" id="buyConsult" href="#" target="_blank" rel="noopener" data-i18n="price.consult.btn">크몽에서 문의</a>
+    </div>
+  </div>
+  <div class="ad-slot" id="adSlot">
+    <span data-i18n="price.ad">광고 영역 · 애드센스 슬롯 (config.js에서 client/slot 교체)</span>
+  </div>
+</section>
+
+<section class="wrap about">
+  <h2 data-i18n="about.title">어떻게 판정하나요</h2>
+  <div class="about-grid">
+    <div>
+      <h3 data-i18n="about.h1">1. 신호를 찾습니다</h3>
+      <p data-i18n="about.p1">권한 선언, 사용 API, 결제 SDK, 제3자 로그인, 스테이징 주소, 플레이스홀더 문구처럼 반려로 이어지는 실마리를 파일에서 찾습니다.</p>
+    </div>
+    <div>
+      <h3 data-i18n="about.h2">2. 짝이 맞는지 봅니다</h3>
+      <p data-i18n="about.p2">카메라를 쓰는데 용도 설명이 없으면 문제이고, 있으면 통과입니다. 신호와 대응 항목을 함께 보므로 단순 키워드 검색보다 정확합니다.</p>
+    </div>
+    <div>
+      <h3 data-i18n="about.h3">3. 고칠 문장으로 바꿉니다</h3>
+      <p data-i18n="about.p3">각 항목은 근거 위치, 고치는 방법, 그리고 Claude·Cursor에 붙여넣을 지시문으로 나옵니다. 판정 근거는 규정 조항까지 표시합니다.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p><b data-i18n="foot.name">리젝가드</b> — <span data-i18n="foot.line">앱 심사 반려 사전진단 도구. 진단은 참고용이며 최종 판정은 각 스토어 심사 결과입니다.</span></p>
+    <p class="tiny" data-i18n="foot.src">규칙은 Apple App Store Review Guidelines, Google Play 정책, Apple Privacy Manifest 요구사항 원문을 기준으로 자체 작성했습니다. 방법론 참고: mjmirza/app-store-compliance (ORA 2.3). 이 앱은 해당 프로젝트의 데이터를 복제하지 않습니다.</p>
+    <p class="tiny" data-i18n="foot.privacy">파일은 브라우저 안에서만 처리됩니다. GitHub 스캔 시 선택한 공개 파일만 api.github.com에서 읽습니다.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/rules.js"></script>
+<script src="assets/assessment.js"></script>
+<script src="assets/scanner.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
