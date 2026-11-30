@@ -12,7 +12,7 @@
     'mode.files.title': 'Upload or paste files',
     'mode.files.desc': 'package.json, Info.plist, AndroidManifest.xml and more',
     'mode.ask.title': 'Self-assessment',
-    'mode.ask.desc': 'No code needed — 26 questions',
+    'mode.ask.desc': 'No code needed — 25 questions',
     'repo.label': 'Public repository URL',
     'repo.btn': 'Start scan',
     'repo.adv': 'Optional · GitHub token / subfolder',
