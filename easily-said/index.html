@@ -379,6 +379,36 @@
     return out;
   }
 
+  /* 문장에 ‘하라’는 말이 없어도 실제로 해야 하는 일을 날짜·서류 단서로 만들어 냄 */
+  function derivedTodos(text){
+    var out = [];
+    var dm = text.match(/(?:신청|접수|제출|참여)\s*(?:기간|마감|마감일)?\s*[:：]?\s*(20\d{2}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*월\s*\d{1,2}\s*일)/);
+    if (dm) out.push(dm[1].replace(/\s+/g," ") + "까지 신청·접수 마치기");
+
+    var docs = text.match(/(?:구비|제출|첨부)\s*서류\s*[:：]\s*([^\n.。]{4,80})/);
+    if (docs){
+      var list = docs[1].split(/[,、·]/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length >= 2; });
+      if (list.length) out.push("서류 준비: " + list.slice(0,4).join(", "));
+    }
+
+    var res = text.match(/(?:결과|당첨자?|선정)\s*(?:발표|공고)[^\n.。]{0,20}?(20\d{2}\s*년\s*\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*월\s*\d{1,2}\s*일)/);
+    if (res) out.push(res[1].replace(/\s+/g," ") + " 발표 확인하기");
+
+    if (/문의/.test(text)) out.push("문의처(전화·메일) 확인해 두기");
+    return out;
+  }
+
+  function pickTodos(text){
+    var a = todos(text), b = derivedTodos(text), seen = {}, out = [];
+    a.concat(b).forEach(function(t){
+      var k = t.slice(0,18);
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(t);
+    });
+    return out.slice(0, 6);
+  }
+
   /* ---------- 화면 ---------- */
   function render(res){
     outEl.hidden = false;
@@ -423,7 +453,7 @@
       srcEl.focus();
       return null;
     }
-    var res = { sum: summarize(text), todo: todos(text), terms: terms(text), dates: dates(text) };
+    var res = { sum: summarize(text), todo: pickTodos(text), terms: terms(text), dates: dates(text) };
     render(res);
     setStatus("정리했습니다. 체크박스는 이 브라우저에 저장됩니다.");
     return res;
@@ -485,7 +515,7 @@
                    .map(function(d){ return {d:String(d.date), ctx:"", urgent: !!d.urgent}; })
         };
         if (!res.terms.length) res.terms = localTerms;
-        if (!res.todo.length) res.todo = todos(text);
+        if (!res.todo.length) res.todo = pickTodos(text);
         if (!res.dates.length) res.dates = dates(text);
         render(res);
         setStatus("AI가 다듬은 결과입니다. 원문과 다르게 느껴지는 부분은 ‘3줄로 바꾸기’로 다시 확인해 보세요.");
