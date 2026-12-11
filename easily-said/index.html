@@ -314,18 +314,23 @@
 
   function todos(text){
     var ss = sentences(text), seen = {}, out = [];
-    var pat = /(하세요|하시기 바랍니다|하시기 바랍니다|해야|하여야|제출|신청|접수|방문|작성|업로드|첨부|동의|등록|납부|결제|확인하|문의)/;
-    ss.forEach(function(s){
-      if (!pat.test(s)) return;
-      if (s.length > 160) s = s.slice(0, 158) + "…";
+    /* 실제로 ‘무엇을 하라’는 문장만 고름 */
+    var must = /(하세요|하십시오|하시기 바랍니다|주시기 바랍니다|바랍니다|해야 합니다|하여야 합니다|해야 하며|하여야 하며|해야|하여야)/;
+    ss.forEach(function(raw){
+      if (!must.test(raw)) return;
+      var s = raw.replace(/^\[[^\]]*\]\s*/, "");
+      /* ‘신청방법:’, ‘4.’ 같은 머리표 제거 */
+      s = s.replace(/^[①-⑳]\s*/, "").replace(/^\d+[.)]\s*/, "");
+      s = s.replace(/^(신청방법|신청 방법|제출방법|제출 방법|유의사항|참여방법|참여 방법|접수방법|접수 방법)\s*[:：]\s*/, "");
+      if (s.length > 150) s = s.slice(0, 148) + "…";
       var t = s
-        .replace(/(하시기 바랍니다|하시기 바랍니다\.|하세요\.?|하여야 합니다\.?|해야 합니다\.?|하여 주시기 바랍니다\.?|주시기 바랍니다\.?)/g, "하기")
-        .replace(/(하여야 합니다|해야 합니다)/g, "하기")
+        .replace(/(하여\s*주시기\s*바랍니다|하시기\s*바랍니다|주시기\s*바랍니다|하십시오|하세요|해야\s*합니다|하여야\s*합니다|해야\s*하며|하여야\s*하며)\s*[.。]?/g, "하기")
         .replace(/[.。]$/, "")
+        .replace(/\s+/g, " ")
         .trim();
-      t = t.replace(/\s+/g, " ");
       if (t.length > 70) t = t.slice(0, 68) + "…";
-      var key = t.slice(0, 26);
+      if (t.length < 8) return;
+      var key = t.slice(0, 24);
       if (seen[key]) return;
       seen[key] = 1;
       out.push(t);
@@ -333,12 +338,26 @@
     return out.slice(0, 6);
   }
 
+  var COMMON = { "마감":1, "제출":1, "접수":1, "공고":1, "해당":1, "즉시":1, "기한 내":1, "별도":1, "추후":1 };
   function terms(text){
-    var found = [];
-    for (var i=0;i<DICT.length;i++){
-      var t = DICT[i][0];
-      if (text.indexOf(t) >= 0) found.push(DICT[i]);
-      if (found.length >= 8) break;
+    var found = [], i, t;
+    /* 드문 용어를 먼저, 흔한 단어는 뒤로 */
+    var list = DICT.slice().sort(function(a,b){
+      var ca = COMMON[a[0]] ? 1 : 0, cb = COMMON[b[0]] ? 1 : 0;
+      if (ca !== cb) return ca - cb;
+      return b[0].length - a[0].length;
+    });
+    for (i=0;i<list.length;i++){
+      t = list[i][0];
+      if (text.indexOf(t) < 0) continue;
+      /* 이미 넣은 용어를 품고 있는 긴 용어는 건너뜀 (중위소득 / 기준 중위소득) */
+      var dup = false;
+      for (var k=0;k<found.length;k++){
+        if (found[k][0].indexOf(t) >= 0 || t.indexOf(found[k][0]) >= 0) { dup = true; break; }
+      }
+      if (dup) continue;
+      found.push(list[i]);
+      if (found.length >= 5) break;
     }
     return found;
   }
